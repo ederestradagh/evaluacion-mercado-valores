@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evaluación mercado de valores</title>
+<meta name="claude:search" content="Evaluación cronometrada de 4 minutos sobre el mercado de valores peruano. El estudiante escribe su nombre y responde cuatro secciones con preguntas al azar: dos de opción múltiple, dos de verdadero o falso y una para completar, con retroalimentación inmediata y nota sobre 20. Pantalla tipo panel de control con un gran reloj de cuenta regresiva. Es un quiz, examen en línea o prueba de conocimientos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16191c);--steel:light-dark(#d5dbe0,#23292e);--ink:light-dark(#0a0b0c,#eceff1);--mute:light-dark(#46505a,#9ba6af);--line:light-dark(#b8c1c9,#3a434a);--card:light-dark(#f1f3f5,#1d2226);--red:light-dark(#e8251a,#ff5546);--on:light-dark(#ffffff,#0a0b0c);--alarm:#c81e14}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.clock,.big,.verdict,.score b{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-weight:600}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.go,.ghost{min-height:48px;padding:0 22px;border-radius:6px;font-weight:600;cursor:pointer;border:2px solid var(--ink)}
+.go{background:var(--ink);color:var(--on)}.ghost{background:transparent}
+.go:disabled{opacity:.35;cursor:not-allowed}
+.hint{font-size:13px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<style>
+.app{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);min-height:100%}
+aside{background:var(--steel);padding:clamp(20px,3vw,44px) max(16px,3vw);display:flex;flex-direction:column;gap:18px}
+.lbl{margin:0;font-size:14px;color:var(--mute)}
+.clock{font-size:clamp(68px,10vw,128px);line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+body.late .clock{color:var(--red)}
+.track{height:8px;background:color-mix(in srgb,var(--ink) 14%,transparent)}
+#bar{height:100%;width:100%;background:var(--ink);transition:width .25s linear}
+body.late #bar{background:var(--red)}
+.score{margin:0;font-size:15px;color:var(--mute)}.score b{font-size:40px;line-height:1;color:var(--ink)}
+.strips{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:14px}
+.strips li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;font-size:14px}
+.strips em{font-style:normal;font-weight:600}
+.strips b{font-weight:600;font-variant-numeric:tabular-nums}
+.strips i{grid-column:1/-1;height:6px;background:color-mix(in srgb,var(--ink) 14%,transparent);position:relative}
+.strips i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--f,0%);background:var(--ink)}
+.strips .bad i::after{width:100%;background:var(--red)}
+.strips .now i{background:color-mix(in srgb,var(--ink) 45%,transparent)}
+.strips .skip{color:var(--mute)}
+#who{margin:auto 0 0;font-size:14px;color:var(--mute)}
+.brand{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:600;line-height:1.3}
+.brand img{flex:none;width:76px;height:auto}
+@media(max-width:760px){
+.app{grid-template-columns:minmax(0,1fr);min-height:0}
+aside{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:end;gap:10px 16px;padding:16px}
+.lbl,#who{display:none}
+.clock{font-size:60px}
+.score{grid-column:2;grid-row:2;text-align:right}
+.clock{grid-row:2}
+.brand{grid-row:1;grid-column:1/-1;font-size:13px}.brand img{width:44px}
+.track,.strips{grid-column:1/-1}
+.strips{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0}
+.strips li{grid-template-columns:minmax(0,1fr);font-size:13px}
+.strips small{display:none}
+}
+</style>
+<aside aria-label="Tiempo y puntaje">
+<div class="brand"><img src="logo-epa.png" alt="Logo de la Escuela Profesional de Administración" width="240" height="221"><span>Escuela Profesional de Administración</span></div>
+<p class="lbl">Tiempo restante</p>
+<div id="clock" class="clock" role="timer" aria-live="off">4:00</div>
+<div class="track"><div id="bar"></div></div>
+<p class="score"><b id="pts">0</b> de 20 puntos</p>
+<ol id="strips" class="strips">
+<li><span><em>Sección 1</em><small> · Opción múltiple</small></span><b>5 pts</b><i></i></li>
+<li><span><em>Sección 2</em><small> · Opción múltiple</small></span><b>5 pts</b><i></i></li>
+<li><span><em>Sección 3</em><small> · Verdadero o falso</small></span><b>4 pts</b><i></i></li>
+<li><span><em>Sección 4</em><small> · Completar</small></span><b>6 pts</b><i></i></li>
+</ol>
+<p id="who"></p>
+</aside>
+
+<main>
+<style>
+main{padding:clamp(24px,4vw,60px) max(16px,4vw) 20px;display:flex;flex-direction:column}
+footer{margin-top:auto;padding-top:40px;font-size:13px;color:var(--mute);max-width:720px}
+.view{max-width:720px}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 14px;letter-spacing:-.01em}
+.lead{font-size:17px;color:var(--mute);margin:0 0 28px;max-width:62ch}
+form{display:grid;gap:12px;max-width:460px}
+label.fl,form label{display:block;font-weight:600;font-size:15px}
+input[type=text]{width:100%;font-size:17px;padding:10px 14px;min-height:50px;border:2px solid var(--line);background:var(--bg);border-radius:6px}
+input[type=text]:focus{outline:none;border-color:var(--ink)}
+input[type=text]:disabled{opacity:.8}
+.rules{margin:28px 0 0;padding-left:20px;color:var(--mute);font-size:15px;max-width:62ch}
+.err{color:var(--red);font-weight:600}
+</style>
+<section id="vStart" class="view">
+<h1>Evaluación: mercado de valores</h1>
+<p class="lead">Cuatro secciones con preguntas elegidas al azar de un banco de <span id="nq">499</span> preguntas sobre los materiales educativos de la SMV. Tienes 4 minutos en total: cuando se acaba el tiempo, el examen se cierra y ves tu calificativo.</p>
+<form id="fStart" novalidate>
+<label for="nm">Nombres y apellidos</label>
+<input id="nm" type="text" autocomplete="name" maxlength="80">
+<button id="go" class="go" type="submit" disabled>Cargando preguntas…</button>
+</form>
+<ul class="rules">
+<li>El tiempo empieza al pulsar «Comenzar evaluación» y sigue corriendo entre secciones.</li>
+<li>Al enviar cada sección verás si acertaste y, si fallaste, la respuesta correcta.</li>
+<li>Una sección enviada ya no se puede cambiar.</li>
+<li>En la sección 4 no importan las mayúsculas ni las tildes.</li>
+</ul>
+<p id="err" class="err" hidden>No se pudo cargar el banco de preguntas. Recarga la página.</p>
+</section>
+
+<style>
+.meta{font-size:14px;font-weight:600;margin:0 0 10px}
+.tag{font-size:13px;color:var(--mute);margin:0 0 6px}
+h2{font-size:clamp(22px,3vw,28px);line-height:1.25;margin:0 0 20px}
+.opts{display:grid;gap:10px}
+.opt{position:relative;display:flex;gap:14px;align-items:flex-start;padding:11px 14px;min-height:50px;border:2px solid transparent;background:var(--card);border-radius:8px;cursor:pointer}
+.opt input,.pill input{position:absolute;opacity:0;pointer-events:none}
+.let{flex:none;width:28px;height:28px;display:grid;place-items:center;border:2px solid var(--line);border-radius:50%;font-weight:600;font-size:14px}
+.opt:has(input:checked){border-color:var(--ink)}
+.opt:has(input:checked) .let,.opt.right .let{background:var(--ink);color:var(--on);border-color:var(--ink)}
+.opt:has(input:focus-visible),.pill:has(input:focus-visible){outline:3px solid var(--red);outline-offset:2px}
+.opt:has(input:disabled){cursor:default}
+.opt.right{border-color:var(--ink)}
+.opt.wrong,.opt.wrong:has(input:checked){border-color:var(--red)}.opt.wrong .let,.opt.wrong:has(input:checked) .let{background:var(--red);border-color:var(--red);color:#fff}
+.mk{display:block;font-size:13px;font-weight:600;font-style:normal;margin-top:2px}
+.opt.wrong .mk{color:var(--red)}
+.vf{padding:18px 0;border-top:1px solid var(--line)}.vf:first-of-type{border-top:0;padding-top:4px}
+.st{font-size:18px;font-weight:500;margin:0 0 12px}
+.tf{display:flex;gap:10px;flex-wrap:wrap}
+.pill{position:relative;padding:0 20px;min-height:46px;display:inline-flex;align-items:center;border:2px solid var(--line);border-radius:999px;cursor:pointer;font-weight:600}
+.pill:has(input:checked){background:var(--ink);color:var(--on);border-color:var(--ink)}
+.pill:has(input:disabled){cursor:default}
+.mini{margin-top:12px;font-size:15px;padding:10px 12px;border-radius:6px;background:var(--card)}
+.mini b{display:block}.mini.bad b{color:var(--red)}
+.blank{display:inline-block;min-width:5em;border-bottom:3px solid var(--ink);padding:0 4px;line-height:1.1}
+.fl{margin:4px 0 6px}
+.fb{margin-top:24px;padding:18px 20px;border-radius:8px}
+.fb p{margin:0 0 8px}.fb p:last-child{margin:0}
+.fb.ok{background:var(--ink);color:var(--on)}
+.fb.bad{background:var(--alarm);color:#fff}
+.fb.part{background:var(--steel)}
+.verdict{font-size:22px;line-height:1.2}
+.run{font-weight:600;opacity:.85}
+.act{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:22px}
+</style>
+<section id="vExam" class="view" hidden aria-live="polite"></section>
+
+<style>
+.grade{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:14px 0 24px}
+.big{font-size:clamp(88px,14vw,150px);line-height:.9;font-variant-numeric:tabular-nums}
+.of{font-size:28px;color:var(--mute)}
+.gst{align-self:center;font-weight:600;font-size:17px;padding:6px 14px;border-radius:999px;background:var(--ink);color:var(--on)}
+.gst.fail{background:var(--alarm);color:#fff}
+.nm{font-size:19px;font-weight:600;margin:0}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{padding-left:0;font-weight:600}
+td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.times{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px 20px;margin:22px 0 0}
+.times dt{font-size:13px;color:var(--mute)}.times dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
+</style>
+<section id="vFinal" class="view" hidden></section>
+<footer>Desarrollado por: Dr. Eder Estrada para el curso de Banca y Seguros, Universidad Nacional del Altiplano</footer>
+</main>
+</div>
+
+<script>
+{
+const DUR = 240000;              // duración total: 4 minutos
+const PTS = [5, 5, 4, 6];        // puntaje por sección (total 20)
+const VFP = 2;                   // puntos por cada enunciado V/F
+const MIN = 11;                  // nota mínima aprobatoria (escala vigesimal)
+const KEY = 'smv-eval-v1', SEEN = 'smv-eval-seen';
+const NAMES = ['Opción múltiple', 'Opción múltiple', 'Verdadero o falso', 'Completar'];
+const STOP = new Set(['el','la','los','las','lo','un','una','unos','unas','de','del','al','y','s','us']);
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const rnd = n => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; };
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const fresh = () => ({ v: 1, phase: 'start', name: '', t0: 0, sec: 0, fb: false, qs: null,
+  ans: [null, null, null, null], pts: [null, null, null, null], draft: null, end: 0, why: '' });
+
+let bank = null, S = fresh();
+
+const save = () => store.set(KEY, S);
+const total = () => S.pts.reduce((a, b) => a + (b || 0), 0);
+const left = () => S.phase === 'start' ? DUR : DUR - ((S.end || Date.now()) - S.t0);
+
+// ---- selección aleatoria (evita preguntas vistas recientemente en este navegador)
+function pick(pool, k, seen) {
+  let base = pool.filter(q => !seen.includes(q.id));
+  if (base.length < k * 4) base = pool;
+  const c = shuffle(base.slice()), out = [];
+  for (const q of c) { if (out.length === k) break; if (!out.some(o => o.tema === q.tema)) out.push(q); }
+  for (const q of c) { if (out.length === k) break; if (!out.includes(q)) out.push(q); }
+  return out;
+}
+function newExam(name) {
+  const seen = store.get(SEEN) || [];
+  const by = t => bank.filter(q => q.t === t);
+  const [m1, m2] = pick(by('m'), 2, seen), vv = pick(by('v'), 2, seen), [c1] = pick(by('c'), 1, seen);
+  const mc = q => { const opts = shuffle([q.ok, ...q.dis]); return { id: q.id, tema: q.tema, q: q.q, opts, ok: opts.indexOf(q.ok), x: q.x }; };
+  S = { ...fresh(), phase: 'exam', name, t0: Date.now(),
+    qs: [mc(m1), mc(m2), { items: vv.map(q => ({ id: q.id, tema: q.tema, q: q.q, v: q.v, x: q.x })) },
+         { id: c1.id, tema: c1.tema, q: c1.q, r: c1.r, a: c1.a, x: c1.x }] };
+  store.set(SEEN, [...seen, m1.id, m2.id, ...vv.map(q => q.id), c1.id].slice(-150));
+}
+
+// ---- calificación de la sección para completar
+const toks = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  .replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(w => w && !STOP.has(w));
+const weq = (a, b) => a === b || a + 's' === b || b + 's' === a || a + 'es' === b || b + 'es' === a;
+function lev(a, b) {
+  const d = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    let p = d[0]; d[0] = i;
+    for (let j = 1; j <= b.length; j++) { const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = t; }
+  }
+  return d[b.length];
+}
+function matches(inp, q) {
+  const u = toks(inp); if (!u.length) return false;
+  return [q.r, ...q.a].some(acc => {
+    const t = toks(acc);
+    if (t.length === u.length && t.every((w, k) => weq(w, u[k]))) return true;
+    const A = t.join(' '), U = u.join(' ');
+    return A.length >= 8 && lev(A, U) <= 1;
+  });
+}
+
+// ---- panel izquierdo
+function tick() {
+  const l = left();
+  $('clock').textContent = mmss(l);
+  $('bar').style.width = (100 * Math.max(0, Math.min(DUR, l)) / DUR) + '%';
+  document.body.classList.toggle('late', S.phase === 'exam' && !S.end && l <= 30000);
+  if (S.phase === 'exam' && Date.now() - S.t0 >= DUR) finish('tiempo');
+}
+function renderDial() {
+  tick();
+  $('pts').textContent = total();
+  $('strips').innerHTML = PTS.map((p, i) => {
+    const g = S.pts[i]; let st = '', tx = p + ' pts', f = 0;
+    if (g !== null) { st = g === p ? 'ok' : g > 0 ? 'part' : 'bad'; tx = g + ' / ' + p; f = 100 * g / p; }
+    else if (S.phase === 'exam' && i === S.sec) st = 'now';
+    else if (S.phase === 'final') { st = 'skip'; tx = 'Sin responder'; }
+    return `<li class="${st}"><span><em>Sección ${i + 1}</em><small> · ${NAMES[i]}</small></span><b>${tx}</b><i style="--f:${f}%"></i></li>`;
+  }).join('');
+  $('who').textContent = S.name && S.phase !== 'start' ? 'Estudiante: ' + S.name : '';
+}
+
+// ---- vistas
+function render() {
+  $('vStart').hidden = S.phase !== 'start';
+  $('vExam').hidden = S.phase !== 'exam';
+  $('vFinal').hidden = S.phase !== 'final';
+  renderDial();
+  if (S.phase === 'start') { $('nm').value = S.name || ''; syncStart(); }
+  if (S.phase === 'exam') renderSection();
+  if (S.phase === 'final') renderFinal();
+}
+function syncStart() {
+  const b = $('go');
+  b.textContent = bank ? 'Comenzar evaluación' : 'Cargando preguntas…';
+  b.disabled = !bank || $('nm').value.trim().length < 3;
+}
+
+function renderSection() {
+  const i = S.sec, q = S.qs[i], fb = S.fb;
+  let h = `<p class="meta">Sección ${i + 1} de 4 · ${NAMES[i]} · ${PTS[i]} puntos</p>`;
+  if (i < 2) {
+    const sel = fb ? S.ans[i] : S.draft;
+    h += `<p class="tag">${esc(q.tema)}</p><h2>${esc(q.q)}</h2><div class="opts" role="radiogroup">` +
+      q.opts.map((o, j) => {
+        let c = '', mk = '';
+        if (fb && j === q.ok) { c = 'right'; mk = sel === j ? 'Correcta · tu respuesta' : 'Respuesta correcta'; }
+        else if (fb && sel === j) { c = 'wrong'; mk = 'Tu respuesta'; }
+        return `<label class="opt ${c}"><input type="radio" name="o" value="${j}" ${sel === j ? 'checked' : ''} ${fb ? 'disabled' : ''}>` +
+          `<span class="let">${'ABCDE'[j]}</span><span>${esc(o)}${mk ? `<em class="mk">${mk}</em>` : ''}</span></label>`;
+      }).join('') + '</div>';
+  } else if (i === 2) {
+    const d = fb ? S.ans[2] : (S.draft || [null, null]);
+    h += q.items.map((it, k) => `<div class="vf"><p class="tag">${esc(it.tema)}</p><p class="st">${k + 1}. ${esc(it.q)}</p><div class="tf">` +
+      [true, false].map(v => `<label class="pill"><input type="radio" name="vf${k}" value="${v ? 1 : 0}" ${d[k] === v ? 'checked' : ''} ${fb ? 'disabled' : ''}><span>${v ? 'Verdadero' : 'Falso'}</span></label>`).join('') +
+      `</div>${fb ? `<div class="mini ${d[k] === it.v ? 'ok' : 'bad'}"><b>${d[k] === it.v ? 'Correcto' : 'Incorrecto · era ' + (it.v ? 'Verdadero' : 'Falso')}</b>${esc(it.x)}</div>` : ''}</div>`).join('');
+  } else {
+    const val = fb ? S.ans[3] : (S.draft || '');
+    h += `<p class="tag">${esc(q.tema)}</p><h2>${q.q.split('____').map(esc).join(`<span class="blank">${fb ? esc(val) : '&nbsp;'}</span>`)}</h2>` +
+      `<label class="fl" for="ans">Tu respuesta (una o dos palabras)</label>` +
+      `<input id="ans" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" value="${esc(val)}" ${fb ? 'disabled' : ''}>`;
+  }
+  h += fb ? feedback(i) : `<div class="act"><button id="send" class="go" disabled>Enviar respuesta</button><span class="hint">${i < 2 ? 'Teclas A–E para elegir · Enter para enviar' : 'Enter para enviar'}</span></div>`;
+  $('vExam').innerHTML = h;
+  wireSection();
+}
+
+function feedback(i) {
+  const q = S.qs[i], g = S.pts[i], p = PTS[i];
+  let v, body = '';
+  if (i < 2) {
+    v = g ? 'Correcto' : 'Incorrecto';
+    body = (g ? '' : `<p><b>Respuesta correcta:</b> ${'ABCDE'[q.ok]}) ${esc(q.opts[q.ok])}</p>`) + `<p>${esc(q.x)}</p>`;
+  } else if (i === 2) {
+    v = `${g / VFP} de 2 correctas`;
+  } else {
+    v = g ? 'Correcto' : 'Incorrecto';
+    body = (g ? '' : `<p><b>Respuesta correcta:</b> ${esc(q.r)}</p>`) + `<p>${esc(q.x)}</p>`;
+  }
+  const cls = g === p ? 'ok' : g > 0 ? 'part' : 'bad';
+  return `<div class="fb ${cls}" role="status"><p class="verdict">${v} · +${g} ${g === 1 ? 'punto' : 'puntos'}</p>${body}<p class="run">Llevas ${total()} de 20 puntos</p></div>` +
+    `<div class="act"><button id="next" class="go">${i === 3 ? 'Ver calificativo final' : 'Siguiente sección'}</button></div>`;
+}
+
+function ready() {
+  const i = S.sec, d = S.draft;
+  if (i < 2) return Number.isInteger(d);
+  if (i === 2) return Array.isArray(d) && d.every(x => typeof x === 'boolean');
+  return typeof d === 'string' && d.trim().length > 0;
+}
+function wireSection() {
+  const i = S.sec, box = $('vExam');
+  if (S.fb) { $('next').onclick = next; $('next').focus({ preventScroll: true }); return; }
+  const send = $('send'), upd = () => { send.disabled = !ready(); save(); };
+  if (i < 2) box.querySelectorAll('input[name=o]').forEach(r => r.onchange = () => { S.draft = +r.value; upd(); });
+  if (i === 2) box.querySelectorAll('.tf input').forEach(r => r.onchange = () => {
+    const d = Array.isArray(S.draft) ? S.draft : [null, null]; d[+r.name.slice(2)] = r.value === '1'; S.draft = d; upd(); });
+  if (i === 3) { const a = $('ans'); a.oninput = () => { S.draft = a.value; upd(); }; a.focus({ preventScroll: true }); }
+  send.disabled = !ready();
+  send.onclick = submit;
+}
+
+function submit() {
+  if (S.phase !== 'exam' || S.fb || !ready()) return;
+  if (Date.now() - S.t0 >= DUR) return finish('tiempo');
+  const i = S.sec, q = S.qs[i], d = S.draft;
+  let g = 0;
+  if (i < 2) g = d === q.ok ? PTS[i] : 0;
+  else if (i === 2) g = q.items.reduce((a, it, k) => a + (d[k] === it.v ? VFP : 0), 0);
+  else g = matches(d, q) ? PTS[3] : 0;
+  S.ans[i] = i === 3 ? d.trim() : d; S.pts[i] = g; S.draft = null; S.fb = true;
+  if (i === 3) S.end = Date.now();
+  save(); renderDial(); renderSection();
+  window.scrollTo({ top: 0 });
+}
+function next() {
+  if (S.sec === 3) return finish('fin');
+  S.sec++; S.fb = false; S.draft = null;
+  save(); renderDial(); renderSection();
+  window.scrollTo({ top: 0 });
+}
+function finish(why) {
+  if (S.phase !== 'exam') return;
+  S.why = S.pts.every(p => p !== null) ? 'fin' : why;
+  S.end = S.end || Math.min(Date.now(), S.t0 + DUR);
+  S.phase = 'final'; S.draft = null;
+  save(); render();
+  window.scrollTo({ top: 0 });
+}
+
+function summary() {
+  const t = total(), pass = t >= MIN, used = Math.min(DUR, S.end - S.t0);
+  const fecha = new Date(S.t0).toLocaleDateString('es-PE', { dateStyle: 'long' });
+  const hora = t => new Date(t).toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const ini = hora(S.t0), fin = hora(S.t0 + used);
+  const rows = PTS.map((p, i) => {
+    const g = S.pts[i];
+    return { i, g, p, st: g === null ? 'Sin responder' : g === p ? 'Correcta' : g > 0 ? 'Parcial' : 'Incorrecta' };
+  });
+  return { t, pass, used, fecha, ini, fin, rows };
+}
+function renderFinal() {
+  const r = summary(), out = S.why === 'tiempo';
+  $('vFinal').innerHTML = `<p class="meta">${out ? 'Se acabó el tiempo' : 'Evaluación completada'}</p>
+<h1>Calificativo final</h1>
+<p class="nm">${esc(S.name)}</p>
+<div class="grade"><span class="big">${r.t}</span><span class="of">/ 20</span><span class="gst ${r.pass ? '' : 'fail'}">${r.pass ? 'Aprobado' : 'Desaprobado'}</span></div>
+<table><tbody>${r.rows.map(x => `<tr><td>Sección ${x.i + 1}</td><td>${NAMES[x.i]} · ${x.st}</td><td>${x.g ?? 0} / ${x.p}</td></tr>`).join('')}</tbody></table>
+<dl class="times"><div><dt>Fecha</dt><dd>${esc(r.fecha)}</dd></div><div><dt>Hora de inicio</dt><dd>${esc(r.ini)}</dd></div><div><dt>Hora de fin</dt><dd>${esc(r.fin)}</dd></div><div><dt>Tiempo usado</dt><dd>${mmss(r.used)} de 4:00</dd></div></dl>
+<div class="act"><button id="copy" class="go">Copiar resultado</button><button id="again" class="ghost">Nuevo intento</button><span id="copied" class="hint" role="status"></span></div>`;
+  $('copy').onclick = async () => {
+    const txt = `Evaluación: mercado de valores\nEstudiante: ${S.name}\nCalificativo: ${r.t}/20 (${r.pass ? 'Aprobado' : 'Desaprobado'})\nFecha: ${r.fecha}\nHora de inicio: ${r.ini}\nHora de fin: ${r.fin}\nTiempo usado: ${mmss(r.used)} de 4:00${out ? ' (tiempo agotado)' : ''}\n` +
+      r.rows.map(x => `Sección ${x.i + 1} (${NAMES[x.i]}): ${x.g ?? 0}/${x.p} · ${x.st}`).join('\n');
+    try { await navigator.clipboard.writeText(txt); $('copied').textContent = 'Resultado copiado.'; }
+    catch (e) { $('copied').textContent = 'No se pudo copiar; toma una captura de pantalla.'; }
+  };
+  $('again').onclick = () => { S = { ...fresh(), name: S.name }; save(); render(); $('nm').focus(); };
+}
+
+// ---- eventos
+$('nm').addEventListener('input', () => { S.name = $('nm').value; syncStart(); save(); });
+$('fStart').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('nm').value.trim().replace(/\s+/g, ' ');
+  if (!bank || name.length < 3) return;
+  newExam(name); save(); render();
+});
+document.addEventListener('keydown', e => {
+  if (S.phase !== 'exam' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.target.tagName === 'BUTTON') return;
+  const k = e.key.toLowerCase();
+  if (!S.fb && S.sec < 2 && e.target.id !== 'ans' && 'abcde'.includes(k) && k.length === 1) {
+    const r = document.querySelector(`input[name=o][value="${'abcde'.indexOf(k)}"]`);
+    if (r) { r.checked = true; r.dispatchEvent(new Event('change')); r.focus(); }
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    if (S.fb) next(); else submit();
+  }
+});
+setInterval(tick, 250);
+
+fetch('bank.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then(b => { bank = b; $('nq').textContent = b.length; syncStart(); })
+  .catch(() => { $('err').hidden = false; $('go').textContent = 'Sin preguntas'; });
+
+window.claude?.hot?.snapshot?.(() => S);
+const boot = d => {
+  const s = d && d.phase ? d : store.get(KEY);
+  S = s && s.v === 1 && (s.phase === 'start' || Array.isArray(s.qs)) ? s : fresh();
+  if (S.phase === 'exam' && Date.now() - S.t0 >= DUR) finish('tiempo');
+  render();
+};
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
